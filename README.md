@@ -19,6 +19,10 @@ This port is based on Andrej Karpathy's microgpt.py:
 - Original: https://github.com/karpathy/microgpt
 - The Swift port maintains the same architecture and hyperparameters for educational purposes.
 
+## Further Reading
+
+For more details on this experiment, check out the author's blog post: [From Python ML to Swift: Translating MicroGPT](https://dev.to/libar/from-python-ml-to-swift-translating-microgpt-3ojp)
+
 ## Requirements
 
 - Swift 5.9+ (macOS or Linux with Swift installed)
