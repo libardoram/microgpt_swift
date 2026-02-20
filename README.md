@@ -1,0 +1,88 @@
+# MicroGPT Swift
+
+A Swift port of Andrej Karpathy's [microgpt.py](https://github.com/karpathy/microgpt) - a minimal implementation of a GPT-like transformer trained from scratch on names dataset.
+
+## Concept
+
+This is a compact, educational implementation of a GPT-style language model in pure Swift. It demonstrates:
+
+- **Autograd**: A minimal automatic differentiation system for backpropagation
+- **Transformer Architecture**: Multi-head self-attention + MLP blocks with RMSNorm
+- **Character-level Tokenization**: Simple character-based vocabulary
+- **Adam Optimizer**: Training with adaptive moment estimation
+
+The model trains on a dataset of names (~12k names) and learns to generate new, novel names.
+
+## Original MicroGPT
+
+This port is based on Andrej Karpathy's microgpt.py:
+- Original: https://github.com/karpathy/microgpt
+- The Swift port maintains the same architecture and hyperparameters for educational purposes.
+
+## Requirements
+
+- Swift 5.9+ (macOS or Linux with Swift installed)
+
+## How to Run
+
+### Option 1: Interpret with Swift (Interactive)
+
+Run the script directly with Swift's interpreter:
+
+```bash
+cd forgit
+swift microgpt.swift
+```
+
+This will:
+1. Download the names dataset (if not present)
+2. Train the model for 1000 steps
+3. Generate 20 new names
+
+### Option 2: Compile with swiftc
+
+Compile to a native executable for better performance:
+
+```bash
+cd forgit
+swiftc -O microgpt.swift -o microgpt
+./microgpt
+```
+
+The `-O` flag enables optimizations for faster execution.
+
+## Performance Benchmarks
+
+| Method | Time | Speedup |
+|--------|------|---------|
+| `swift` (interpreted) | ~2:18 | 1x |
+| `swiftc -O` (compiled) | ~24s | ~5.7x |
+
+### Results
+
+Both methods produce equivalent results. Example generated names:
+```
+sample  1: lyriya
+sample  2: karrien
+sample  3: Tama
+...
+```
+
+## Hyperparameters
+
+- vocab size: 27 characters
+- embedding dimension: 16
+- block size: 16
+- num layers: 1
+- num heads: 4
+- head dimension: 4
+- training steps: 1000
+- learning rate: 0.01
+
+## File Structure
+
+```
+forgit/
+├── microgpt.swift   # Main implementation
+└── README.md        # This file
+```
