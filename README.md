@@ -1,6 +1,6 @@
 # MicroGPT Swift
 
-A Swift port of Andrej Karpathy's [microgpt.py](https://github.com/karpathy/microgpt) - a minimal implementation of a GPT-like transformer trained from scratch on names dataset.
+A Swift port of Andrej Karpathy's MicroGPT-style reference: a minimal implementation of a GPT-like transformer trained from scratch on a names dataset.
 
 ## Concept
 
@@ -11,13 +11,14 @@ This is a compact, educational implementation of a GPT-style language model in p
 - **Character-level Tokenization**: Simple character-based vocabulary
 - **Adam Optimizer**: Training with adaptive moment estimation
 
-The model trains on a dataset of names (~12k names) and learns to generate new, novel names.
+The model trains on a dataset of names (32,033 names from `karpathy/makemore`) and learns to generate new, novel names.
 
 ## Original MicroGPT
 
-This port is based on Andrej Karpathy's microgpt.py:
-- Original: https://github.com/karpathy/microgpt
-- The Swift port maintains the same architecture and hyperparameters for educational purposes.
+This port is based on Andrej Karpathy's microgpt.py shared publicly in his posts/talks. The previously referenced GitHub URL (`karpathy/microgpt`) is no longer available.
+
+- Swift translation write-up: [From Python ML to Swift: Translating MicroGPT](https://dev.to/libar/from-python-ml-to-swift-translating-microgpt-3ojp)
+- Standalone Swift gist: <https://gist.github.com/libardoram/e7168a6513640921dd96148d33fd9302>
 
 ## Further Reading
 
@@ -34,7 +35,6 @@ For more details on this experiment, check out the author's blog post: [From Pyt
 Run the script directly with Swift's interpreter:
 
 ```bash
-cd forgit
 swift microgpt.swift
 ```
 
@@ -48,7 +48,6 @@ This will:
 Compile to a native executable for better performance:
 
 ```bash
-cd forgit
 swiftc -O microgpt.swift -o microgpt
 ./microgpt
 ```
@@ -82,11 +81,12 @@ sample  3: Tama
 - head dimension: 4
 - training steps: 1000
 - learning rate: 0.01
+- random seed: 42 (deterministic run)
 
 ## File Structure
 
 ```
-forgit/
+microgpt_swift/
 ├── microgpt.swift   # Main implementation
 └── README.md        # This file
 ```
