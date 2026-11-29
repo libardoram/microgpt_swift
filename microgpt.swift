@@ -7,8 +7,40 @@
 
 import Foundation
 
-// Let there be order among chaos
-srand48(42)
+// MARK: - Deterministic RNG
+
+struct SplitMix64: RandomNumberGenerator {
+    private var state: UInt64
+
+    init(seed: UInt64) {
+        self.state = seed
+    }
+
+    mutating func next() -> UInt64 {
+        state &+= 0x9E3779B97F4A7C15
+        var z = state
+        z = (z ^ (z >> 30)) &* 0xBF58476D1CE4E5B9
+        z = (z ^ (z >> 27)) &* 0x94D049BB133111EB
+        return z ^ (z >> 31)
+    }
+
+    mutating func nextUnitDouble() -> Double {
+        // 53 random bits -> [0, 1)
+        let upper53 = next() >> 11
+        return Double(upper53) / 9007199254740992.0
+    }
+
+    mutating func nextGaussian(mean: Double = 0, std: Double = 1) -> Double {
+        // Guard against log(0)
+        let u1 = max(nextUnitDouble(), Double.leastNonzeroMagnitude)
+        let u2 = nextUnitDouble()
+        let z0 = sqrt(-2.0 * Foundation.log(u1)) * cos(2.0 * Double.pi * u2)
+        return mean + std * z0
+    }
+}
+
+let seed: UInt64 = 42
+var rng = SplitMix64(seed: seed)
 
 // MARK: - Dataset Loading
 
@@ -32,7 +64,7 @@ func loadDataset() -> [String] {
         var docs = contents.components(separatedBy: .newlines)
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }
-        docs.shuffle()
+        docs.shuffle(using: &rng)
         return docs
     } catch {
         fatalError("Failed to read dataset: \(error)")
@@ -47,6 +79,7 @@ print("num docs: \(docs.count)")
 let uchars = Array(Set(docs.joined())).sorted()
 let BOS = uchars.count
 let vocabSize = uchars.count + 1
+let stoi: [Character: Int] = Dictionary(uniqueKeysWithValues: uchars.enumerated().map { ($1, $0) })
 print("vocab size: \(vocabSize)")
 
 // MARK: - Autograd (Value class for automatic differentiation)
@@ -155,10 +188,7 @@ class Value {
 // MARK: - Random Utilities
 
 func gauss(mean: Double = 0, std: Double = 1) -> Double {
-    let u1 = drand48()
-    let u2 = drand48()
-    let z0 = sqrt(-2 * log(u1)) * cos(2 * .pi * u2)
-    return mean + std * z0
+    return rng.nextGaussian(mean: mean, std: std)
 }
 
 // MARK: - Model Parameters
@@ -190,7 +220,10 @@ for i in 0..<nLayer {
     stateDict["layer\(i).mlp_fc2"] = matrix(nout: nEmbd, nin: 4 * nEmbd)
 }
 
-let params = stateDict.values.flatMap { mat in mat.flatMap { $0 } }
+let paramKeys = stateDict.keys.sorted()
+let params = paramKeys.flatMap { key in
+    stateDict[key]!.flatMap { $0 }
+}
 print("num params: \(params.count)")
 
 // MARK: - Model Architecture
@@ -285,7 +318,7 @@ let numSteps = 1000
 
 for step in 0..<numSteps {
     let doc = docs[step % docs.count]
-    let tokens = [BOS] + doc.map { ch in uchars.firstIndex(of: ch)! } + [BOS]
+    let tokens = [BOS] + doc.map { ch in stoi[ch]! } + [BOS]
     let n = min(blockSize, tokens.count - 1)
     
     var keys = (0..<nLayer).map { _ in [[Value]]() }
@@ -339,7 +372,7 @@ for sampleIdx in 0..<20 {
         // Random choice weighted by probabilities
         let weights = probs.map { $0.data }
         let total = weights.reduce(0, +)
-        var r = drand48() * total
+        var r = rng.nextUnitDouble() * total
         tokenId = 0
         for (idx, weight) in weights.enumerated() {
             r -= weight
